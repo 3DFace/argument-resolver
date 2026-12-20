@@ -19,7 +19,7 @@ class ObjectTypeResolver implements TypeResolver
 	{
 		return (\is_object($value) || \is_array($value) && !\array_is_list($value))
 			? [true, (object)$value]
-			: [false, 'object|assoc expected, '.\gettype($value).' given'];
+			: [false, 'object expected, '.\gettype($value).' given'];
 	}
 
 }

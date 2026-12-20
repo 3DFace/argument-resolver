@@ -43,7 +43,10 @@ class TestApiService
 
 	public function unionParameterAllStrings(TestEmail|TestPhone|string $param1) : void
 	{
+	}
 
+	public function enumParameters(TestEnumStr $param1, TestEnumInt $param2) : void
+	{
 	}
 
 }

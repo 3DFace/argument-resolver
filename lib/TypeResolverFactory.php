@@ -100,11 +100,34 @@ readonly class TypeResolverFactory
 	{
 		$class = new \ReflectionClass($class_name);
 
+
+		if($class->isEnum()){
+			return $this->createEnumTypeResolver(new \ReflectionEnum($class_name));
+		}
+
 		if ($class->hasMethod($this->deserialize_method_name)) {
 			return $this->createFactoryMethodClassTypeResolver($class, $this->deserialize_method_name);
 		}
 
 		return $this->createConstructorClassTypeResolver($class);
+	}
+
+	/**
+	 * @throws \ReflectionException
+	 */
+	public function createEnumTypeResolver(\ReflectionEnum $class) : TypeResolver
+	{
+		if (!$class->isBacked()) {
+			throw new \InvalidArgumentException("Enum must be backed");
+		}
+		$backingType = $class->getBackingType();
+		$backingResolver = $this->createNamedTypeResolver($backingType);
+		$backing_values = [];
+		foreach ($class->getCases() as $case) {
+			/** @var \ReflectionEnumBackedCase $case */
+			$backing_values[$case->getBackingValue()] = $case->getValue();
+		}
+		return new EnumBackedTypeResolver($backing_values, $backingResolver);
 	}
 
 	/**

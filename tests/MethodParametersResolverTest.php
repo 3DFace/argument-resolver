@@ -522,4 +522,52 @@ class MethodParametersResolverTest extends TestCase
 		$this->assertStringContainsString("'param1': string expected", $errors);
 	}
 
+	/**
+	 * @throws \ReflectionException
+	 */
+	public function testEnumParameters() : void
+	{
+		$method = new \ReflectionMethod(TestApiService::class, 'enumParameters');
+		$resolver = $this->resolverFactory->createMethodResolver($method);
+
+		$rawData = ["a", 1];
+		[$success, $result] = $resolver->weakResolve($rawData);
+
+		$this->assertTrue($success);
+		$this->assertEquals(TestEnumStr::A, $result[0]);
+		$this->assertEquals(TestEnumInt::X, $result[1]);
+	}
+
+	/**
+	 * @throws \ReflectionException
+	 */
+	public function testEnumTypeNotMatch() : void
+	{
+		$method = new \ReflectionMethod(TestApiService::class, 'enumParameters');
+		$resolver = $this->resolverFactory->createMethodResolver($method);
+
+		$rawData = [[], "a"];
+		[$success, $errors] = $resolver->weakResolve($rawData);
+
+		$this->assertFalse($success);
+		$this->assertStringContainsString("'param1': string expected, array given", $errors);
+		$this->assertStringContainsString("'param2': int expected, string given", $errors);
+	}
+
+	/**
+	 * @throws \ReflectionException
+	 */
+	public function testEnumValueNotMatch() : void
+	{
+		$method = new \ReflectionMethod(TestApiService::class, 'enumParameters');
+		$resolver = $this->resolverFactory->createMethodResolver($method);
+
+		$rawData = ["c", "3"];
+		[$success, $errors] = $resolver->weakResolve($rawData);
+
+		$this->assertFalse($success);
+		$this->assertStringContainsString("'param1': \"a\"|\"b\" expected, \"c\" given", $errors);
+		$this->assertStringContainsString("'param2': 1|2 expected, \"3\" given", $errors);
+	}
+
 }
